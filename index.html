@@ -34,6 +34,25 @@
 </head>
 <body>
 <div class="app">
+  <!-- Add inside <body> but just after <div class="app"> -->
+<div id="messageOverlay" style="
+  position: fixed;
+  top:0; left:0; right:0; bottom:0;
+  background: rgba(0,0,0,0.8);
+  color: #fff;
+  display: none;
+  justify-content:center;
+  align-items:center;
+  font-size: 32px;
+  font-weight: 900;
+  z-index: 999;
+  text-align:center;
+  pointer-events:none;
+  border-radius:0;
+">
+  <span id="messageText"></span>
+</div>
+
   <div class="card">
     <header>
       <div class="logo">H</div>
