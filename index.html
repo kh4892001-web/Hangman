@@ -1,280 +1,188 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hangman Pro</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #111827;
-      --accent: #38bdf8;
-      --danger: #ef4444;
-      --text: #e5e7eb;
-      --muted: #9ca3af;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      background: linear-gradient(180deg, #020617, var(--bg));
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .app {
-      width: 100%;
-      max-width: 420px;
-      padding: 16px;
-    }
-    .card {
-      background: radial-gradient(120% 120% at 50% 0%, #111827, var(--card));
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 20px 40px rgba(0,0,0,.35);
-    }
-    header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-    .logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent), #22d3ee);
-      display: grid;
-      place-items: center;
-      font-size: 22px;
-      color: #020617;
-      font-weight: 900;
-    }
-    h1 {
-      font-size: 20px;
-      margin: 0;
-      line-height: 1.1;
-    }
-    .subtitle { font-size: 12px; color: var(--muted); }
-
-    .hangman {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin: 14px 0;
-    }
-    .figure {
-      background: #020617;
-      border-radius: 14px;
-      padding: 10px;
-      min-height: 150px;
-      display: grid;
-      place-items: center;
-      font-family: monospace;
-      white-space: pre;
-      font-size: 14px;
-    }
-    .info {
-      background: #020617;
-      border-radius: 14px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .word {
-      font-size: 22px;
-      letter-spacing: 6px;
-      text-align: center;
-    }
-    .stats {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .keyboard {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .key {
-      padding: 10px 0;
-      border-radius: 10px;
-      border: none;
-      background: #020617;
-      color: var(--text);
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .key.used { opacity: .35; cursor: not-allowed; }
-    .key.good { background: rgba(56,189,248,.2); }
-    .key.bad { background: rgba(239,68,68,.2); }
-
-    .controls {
-      display: flex;
-      gap: 10px;
-      margin-top: 14px;
-    }
-    .btn {
-      flex: 1;
-      padding: 12px;
-      border-radius: 12px;
-      border: none;
-      background: linear-gradient(135deg, var(--accent), #22d3ee);
-      color: #020617;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn.secondary {
-      background: #020617;
-      color: var(--text);
-      font-weight: 600;
-    }
-    footer {
-      text-align: center;
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 10px;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hangman Pro</title>
+<style>
+  :root { --bg:#0f172a;--card:#111827;--accent:#38bdf8;--danger:#ef4444;--text:#e5e7eb;--muted:#9ca3af; }
+  * { box-sizing:border-box; }
+  body { margin:0;min-height:100vh;font-family:system-ui,sans-serif;background:linear-gradient(180deg,#020617,var(--bg));color:var(--text);display:flex;align-items:center;justify-content:center; }
+  .app { width:100%;max-width:420px;padding:16px; }
+  .card { background:radial-gradient(120% 120% at 50% 0%,#111827,var(--card));border-radius:20px;padding:20px;box-shadow:0 20px 40px rgba(0,0,0,.35);}
+  header { display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+  .logo { width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#22d3ee);display:grid;place-items:center;font-size:22px;color:#020617;font-weight:900; }
+  h1 { font-size:20px;margin:0;line-height:1.1; }
+  .subtitle { font-size:12px;color:var(--muted); }
+  .hangman { display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0; }
+  .figure { background:#020617;border-radius:14px;padding:10px;min-height:150px;display:grid;place-items:center;font-family:monospace;white-space:pre;font-size:14px; }
+  .info { background:#020617;border-radius:14px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:6px; }
+  .word { font-size:22px;letter-spacing:6px;text-align:center; }
+  .stats { display:flex;justify-content:space-between;font-size:12px;color:var(--muted); }
+  .scoreboard { display:flex;justify-content:space-between;font-size:12px;color:var(--accent);margin-bottom:4px;}
+  .keyboard { display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:12px; }
+  .key { padding:10px 0;border-radius:10px;border:none;background:#020617;color:var(--text);font-weight:600;cursor:pointer; }
+  .key.used { opacity:.35; cursor:not-allowed; }
+  .key.good { background: rgba(56,189,248,.2); }
+  .key.bad { background: rgba(239,68,68,.2); }
+  .controls { display:flex; gap:10px; margin-top:14px; }
+  .btn { flex:1;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--accent),#22d3ee);color:#020617;font-weight:800;cursor:pointer; }
+  .btn.secondary { background:#020617;color:var(--text);font-weight:600; }
+  select { flex:1; padding:8px; border-radius:10px; background:#020617; color:var(--text); border:none; font-weight:600; }
+  footer { text-align:center;font-size:11px;color:var(--muted);margin-top:10px; }
+</style>
 </head>
 <body>
-  <div class="app">
-    <div class="card">
-      <header>
-        <div class="logo">H</div>
-        <div>
-          <h1>Hangman Pro</h1>
-          <div class="subtitle">Mobile-friendly • GitHub ready</div>
-        </div>
-      </header>
-
-      <div class="hangman">
-        <div class="figure" id="figure"></div>
-        <div class="info">
-          <div class="word" id="word"></div>
-          <div class="stats">
-            <span>Lives: <strong id="lives"></strong></span>
-            <span>Wrong: <strong id="wrong"></strong></span>
-          </div>
-        </div>
+<div class="app">
+  <div class="card">
+    <header>
+      <div class="logo">H</div>
+      <div>
+        <h1>Hangman Pro</h1>
+        <div class="subtitle">Select difficulty & play</div>
       </div>
+    </header>
 
-      <div class="keyboard" id="keyboard"></div>
+    <div class="scoreboard">
+      <span>Score: <strong id="score">0</strong></span>
+      <span>Streak: <strong id="streak">0</strong></span>
+    </div>
 
-      <div class="controls">
-        <button class="btn" onclick="newGame()">New Game</button>
-        <button class="btn secondary" onclick="reveal()">Reveal</button>
+    <div class="hangman">
+      <div class="figure" id="figure"></div>
+      <div class="info">
+        <div class="word" id="word"></div>
+        <div class="stats">
+          <span>Lives: <strong id="lives"></strong></span>
+          <span>Wrong: <strong id="wrong"></strong></span>
+        </div>
+        <select id="difficulty">
+          <option value="easy">Easy</option>
+          <option value="medium" selected>Medium</option>
+          <option value="expert">Expert</option>
+        </select>
       </div>
     </div>
-    <footer>© Hangman Pro — publish on GitHub Pages</footer>
+
+    <div class="keyboard" id="keyboard"></div>
+    <div class="controls">
+      <button class="btn" onclick="newGame()">New Game</button>
+      <button class="btn secondary" onclick="reveal()">Reveal</button>
+    </div>
   </div>
+  <footer>© Hangman Pro — publish on GitHub Pages</footer>
+</div>
 
-  <script>
-    const WORDS = [
-      'apple','banana','mango','python','github','linux','keyboard','screen','mobile','internet'
-    ];
+<script>
+const EASY = [ /* Fruits+Flowers+Animals (~90) */
+'apple','banana','mango','orange','grape','pineapple','pear','peach','plum','kiwi',
+'cherry','melon','watermelon','papaya','apricot','fig','pomegranate','lime','lemon','coconut',
+'guava','blueberry','strawberry','raspberry','blackberry','cranberry','date','passionfruit','nectarine','tangerine',
+'rose','lily','tulip','daisy','sunflower','orchid','marigold','jasmine','lavender','hibiscus',
+'violet','daffodil','lotus','peony','carnation','poppy','chrysanthemum','begonia','geranium','magnolia',
+'azalea','camellia','gardenia','hydrangea','iris','freesia','gladiolus','honeysuckle','primrose','ranunculus',
+'dog','cat','lion','tiger','elephant','bear','wolf','fox','rabbit','deer',
+'horse','cow','sheep','goat','monkey','giraffe','zebra','kangaroo','panda','squirrel',
+'mouse','rat','bat','owl','eagle','parrot','dolphin','whale','shark','penguin'];
 
-    const FIGURES = [
-`\n +---+\n |   |\n     |\n     |\n     |\n     |\n=========` ,
-`\n +---+\n |   |\n O   |\n     |\n     |\n     |\n=========` ,
-`\n +---+\n |   |\n O   |\n |   |\n     |\n     |\n=========` ,
-`\n +---+\n |   |\n O   |\n/|   |\n     |\n     |\n=========` ,
-`\n +---+\n |   |\n O   |\n/|\\  |\n     |\n     |\n=========` ,
-`\n +---+\n |   |\n O   |\n/|\\  |\n/    |\n     |\n=========` ,
-`\n +---+\n |   |\n O   |\n/|\\  |\n/ \\  |\n     |\n=========`
-    ];
+const MEDIUM = EASY.concat([ /* Feelings & Personality (~30) */
+'love','romance','heart','kiss','hug','crush','passion','affection','desire','sweetheart',
+'darling','boyfriend','girlfriend','date','valentine','marriage','wedding','engagement','flirt','beloved',
+'handsome','beautiful','cute','charming','brave','strong','smart','funny','kind','loyal',
+'honest','friendly','polite','gentle','confident','happy','energetic','creative','talented','generous',
+'romantic','adorable','lovely','passionate','sincere','mysterious','elegant','playful','sweet','bold']);
 
-    let word = '';
-    let guessed = new Set();
-    let lives = 6;
-    let wrong = 0;
+const EXPERT = MEDIUM.concat([ /* Hard Words (~50) */
+'metamorphosis','photosynthesis','hippopotamus','chrysanthemum','pneumonia','quarantine','xylophone','psychiatry','connoisseur','rhinoceros',
+'subterranean','transcendental','philanthropy','encyclopedia','hypochondriac','university','extraterrestrial','infrastructure','jurisdiction','multinational',
+'collaboration','entrepreneurship','interpretation','microbiology','neuroscience','oceanography','parliamentary','revolutionary','sociological','technological',
+'vulnerability','weatherproof','yesteryear','zoogeography','biochemistry','cartography','demonstration','ecosystem','fingerprinting','globalization',
+'hallucination','immunization','justification','knighthood','lexicography','microeconomics','notarization','organization','photosensitivity','quantitative']);
 
-    const wordEl = document.getElementById('word');
-    const livesEl = document.getElementById('lives');
-    const wrongEl = document.getElementById('wrong');
-    const figEl = document.getElementById('figure');
-    const kbEl = document.getElementById('keyboard');
+const FIGURES = [
+`\n +---+\n |   |\n     |\n     |\n     |\n     |\n=========`,
+`\n +---+\n |   |\n O   |\n     |\n     |\n     |\n=========`,
+`\n +---+\n |   |\n O   |\n |   |\n     |\n     |\n=========`,
+`\n +---+\n |   |\n O   |\n/|   |\n     |\n     |\n=========`,
+`\n +---+\n |   |\n O   |\n/|\\  |\n     |\n     |\n=========`,
+`\n +---+\n |   |\n O   |\n/|\\  |\n/    |\n     |\n=========`,
+`\n +---+\n |   |\n O   |\n/|\\  |\n/ \\  |\n     |\n=========`];
 
-    function pickWord() {
-      return WORDS[Math.floor(Math.random() * WORDS.length)].toUpperCase();
-    }
+let word='', guessed=new Set(), lives=6, wrong=0;
+let score=0, streak=0;
 
-    function drawWord() {
-      wordEl.textContent = word.split('').map(l => guessed.has(l) ? l : '_').join(' ');
-    }
+const wordEl=document.getElementById('word');
+const livesEl=document.getElementById('lives');
+const wrongEl=document.getElementById('wrong');
+const figEl=document.getElementById('figure');
+const kbEl=document.getElementById('keyboard');
+const diffEl=document.getElementById('difficulty');
+const scoreEl=document.getElementById('score');
+const streakEl=document.getElementById('streak');
 
-    function drawFigure() {
-      figEl.textContent = FIGURES[wrong];
-    }
+function pickWord(){
+  let arr=EASY;
+  if(diffEl.value==='medium') arr=MEDIUM;
+  if(diffEl.value==='expert') arr=EXPERT;
+  return arr[Math.floor(Math.random()*arr.length)].toUpperCase();
+}
 
-    function updateStats() {
-      livesEl.textContent = lives;
-      wrongEl.textContent = wrong;
-    }
+function drawWord(){ wordEl.textContent = word.split('').map(l=>guessed.has(l)?l:'_').join(' '); }
+function drawFigure(){ figEl.textContent = FIGURES[wrong]; }
+function updateStats(){ livesEl.textContent=lives; wrongEl.textContent=wrong; scoreEl.textContent=score; streakEl.textContent=streak; }
 
-    function makeKeyboard() {
-      kbEl.innerHTML = '';
-      for (let i = 65; i <= 90; i++) {
-        const btn = document.createElement('button');
-        btn.className = 'key';
-        const letter = String.fromCharCode(i);
-        btn.textContent = letter;
-        btn.onclick = () => guess(letter, btn);
-        kbEl.appendChild(btn);
-      }
-    }
+function makeKeyboard(){
+  kbEl.innerHTML='';
+  for(let i=65;i<=90;i++){
+    const btn=document.createElement('button');
+    btn.className='key';
+    const letter=String.fromCharCode(i);
+    btn.textContent=letter;
+    btn.onclick=()=>guess(letter,btn);
+    kbEl.appendChild(btn);
+  }
+}
 
-    function guess(letter, btn) {
-      if (guessed.has(letter) || lives === 0) return;
-      guessed.add(letter);
+function guess(letter,btn){
+  if(guessed.has(letter)||lives===0) return;
+  guessed.add(letter);
+  if(word.includes(letter)){
+    btn.classList.add('good','used');
+    score+=10; // gain 10 points per correct letter
+  } else {
+    btn.classList.add('bad','used');
+    wrong++;
+    lives--;
+    score=Math.max(score-5,0); // lose 5 points per wrong guess, min 0
+  }
+  draw();
+  checkEnd();
+}
 
-      if (word.includes(letter)) {
-        btn.classList.add('good', 'used');
-      } else {
-        btn.classList.add('bad', 'used');
-        wrong++;
-        lives--;
-      }
-      draw();
-      checkEnd();
-    }
+function checkEnd(){
+  if(!word.split('').some(l=>!guessed.has(l))){
+    streak++; score+=50; // bonus for winning
+    setTimeout(()=>{ alert('You Win! 🎉'); newGame(); },100);
+  }
+  if(lives===0){
+    streak=0;
+    setTimeout(()=>{ alert('Game Over 💀 Word was: '+word); newGame(); },100);
+  }
+}
 
-    function checkEnd() {
-      if (!word.split('').some(l => !guessed.has(l))) {
-        setTimeout(() => alert('You Win! 🎉'), 50);
-      }
-      if (lives === 0) {
-        setTimeout(() => alert('Game Over 💀 Word was: ' + word), 50);
-      }
-    }
+function draw(){ drawWord(); drawFigure(); updateStats(); }
 
-    function draw() {
-      drawWord();
-      drawFigure();
-      updateStats();
-    }
+function newGame(){
+  word=pickWord();
+  guessed=new Set();
+  lives=6; wrong=0;
+  makeKeyboard();
+  draw();
+}
 
-    function newGame() {
-      word = pickWord();
-      guessed = new Set();
-      lives = 6;
-      wrong = 0;
-      makeKeyboard();
-      draw();
-    }
+function reveal(){ word.split('').forEach(l=>guessed.add(l)); draw(); }
 
-    function reveal() {
-      word.split('').forEach(l => guessed.add(l));
-      draw();
-    }
-
-    newGame();
-  </script>
+newGame();
+</script>
 </body>
 </html>
