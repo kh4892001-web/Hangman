@@ -14,12 +14,12 @@
   .logo { width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#22d3ee);display:grid;place-items:center;font-size:22px;color:#020617;font-weight:900; }
   h1 { font-size:20px;margin:0;line-height:1.1; }
   .subtitle { font-size:12px;color:var(--muted); }
+  .scoreboard { display:flex;justify-content:space-between;font-size:12px;color:var(--accent);margin-bottom:4px;}
   .hangman { display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0; }
   .figure { background:#020617;border-radius:14px;padding:10px;min-height:150px;display:grid;place-items:center;font-family:monospace;white-space:pre;font-size:14px; }
   .info { background:#020617;border-radius:14px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:6px; }
   .word { font-size:22px;letter-spacing:6px;text-align:center; }
   .stats { display:flex;justify-content:space-between;font-size:12px;color:var(--muted); }
-  .scoreboard { display:flex;justify-content:space-between;font-size:12px;color:var(--accent);margin-bottom:4px;}
   .keyboard { display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:12px; }
   .key { padding:10px 0;border-radius:10px;border:none;background:#020617;color:var(--text);font-weight:600;cursor:pointer; }
   .key.used { opacity:.35; cursor:not-allowed; }
@@ -30,29 +30,26 @@
   .btn.secondary { background:#020617;color:var(--text);font-weight:600; }
   select { flex:1; padding:8px; border-radius:10px; background:#020617; color:var(--text); border:none; font-weight:600; }
   footer { text-align:center;font-size:11px;color:var(--muted);margin-top:10px; }
+
+  /* Overlay for messages */
+  #messageOverlay {
+    position: fixed;
+    top:0; left:0; right:0; bottom:0;
+    background: rgba(0,0,0,0.8);
+    color: #fff;
+    display: none;
+    justify-content:center;
+    align-items:center;
+    font-size: 32px;
+    font-weight: 900;
+    z-index: 999;
+    text-align:center;
+    pointer-events:none;
+  }
 </style>
 </head>
 <body>
 <div class="app">
-  <!-- Add inside <body> but just after <div class="app"> -->
-<div id="messageOverlay" style="
-  position: fixed;
-  top:0; left:0; right:0; bottom:0;
-  background: rgba(0,0,0,0.8);
-  color: #fff;
-  display: none;
-  justify-content:center;
-  align-items:center;
-  font-size: 32px;
-  font-weight: 900;
-  z-index: 999;
-  text-align:center;
-  pointer-events:none;
-  border-radius:0;
-">
-  <span id="messageText"></span>
-</div>
-
   <div class="card">
     <header>
       <div class="logo">H</div>
@@ -92,8 +89,11 @@
   <footer>© Hangman Pro — publish on GitHub Pages</footer>
 </div>
 
+<!-- Overlay message -->
+<div id="messageOverlay"><span id="messageText"></span></div>
+
 <script>
-const EASY = [ /* Fruits+Flowers+Animals (~90) */
+const EASY = [
 'apple','banana','mango','orange','grape','pineapple','pear','peach','plum','kiwi',
 'cherry','melon','watermelon','papaya','apricot','fig','pomegranate','lime','lemon','coconut',
 'guava','blueberry','strawberry','raspberry','blackberry','cranberry','date','passionfruit','nectarine','tangerine',
@@ -102,21 +102,24 @@ const EASY = [ /* Fruits+Flowers+Animals (~90) */
 'azalea','camellia','gardenia','hydrangea','iris','freesia','gladiolus','honeysuckle','primrose','ranunculus',
 'dog','cat','lion','tiger','elephant','bear','wolf','fox','rabbit','deer',
 'horse','cow','sheep','goat','monkey','giraffe','zebra','kangaroo','panda','squirrel',
-'mouse','rat','bat','owl','eagle','parrot','dolphin','whale','shark','penguin'];
+'mouse','rat','bat','owl','eagle','parrot','dolphin','whale','shark','penguin'
+];
 
-const MEDIUM = EASY.concat([ /* Feelings & Personality (~30) */
+const MEDIUM = EASY.concat([
 'love','romance','heart','kiss','hug','crush','passion','affection','desire','sweetheart',
 'darling','boyfriend','girlfriend','date','valentine','marriage','wedding','engagement','flirt','beloved',
 'handsome','beautiful','cute','charming','brave','strong','smart','funny','kind','loyal',
 'honest','friendly','polite','gentle','confident','happy','energetic','creative','talented','generous',
-'romantic','adorable','lovely','passionate','sincere','mysterious','elegant','playful','sweet','bold']);
+'romantic','adorable','lovely','passionate','sincere','mysterious','elegant','playful','sweet','bold'
+]);
 
-const EXPERT = MEDIUM.concat([ /* Hard Words (~50) */
+const EXPERT = MEDIUM.concat([
 'metamorphosis','photosynthesis','hippopotamus','chrysanthemum','pneumonia','quarantine','xylophone','psychiatry','connoisseur','rhinoceros',
 'subterranean','transcendental','philanthropy','encyclopedia','hypochondriac','university','extraterrestrial','infrastructure','jurisdiction','multinational',
 'collaboration','entrepreneurship','interpretation','microbiology','neuroscience','oceanography','parliamentary','revolutionary','sociological','technological',
 'vulnerability','weatherproof','yesteryear','zoogeography','biochemistry','cartography','demonstration','ecosystem','fingerprinting','globalization',
-'hallucination','immunization','justification','knighthood','lexicography','microeconomics','notarization','organization','photosensitivity','quantitative']);
+'hallucination','immunization','justification','knighthood','lexicography','microeconomics','notarization','organization','photosensitivity','quantitative'
+]);
 
 const FIGURES = [
 `\n +---+\n |   |\n     |\n     |\n     |\n     |\n=========`,
@@ -148,7 +151,12 @@ function pickWord(){
 
 function drawWord(){ wordEl.textContent = word.split('').map(l=>guessed.has(l)?l:'_').join(' '); }
 function drawFigure(){ figEl.textContent = FIGURES[wrong]; }
-function updateStats(){ livesEl.textContent=lives; wrongEl.textContent=wrong; scoreEl.textContent=score; streakEl.textContent=streak; }
+function updateStats(){ 
+  livesEl.textContent=lives; 
+  wrongEl.textContent=wrong; 
+  scoreEl.textContent=score; 
+  streakEl.textContent=streak; 
+}
 
 function makeKeyboard(){
   kbEl.innerHTML='';
@@ -162,17 +170,26 @@ function makeKeyboard(){
   }
 }
 
+function showMessage(msg,color='#ef4444',duration=1500){
+  const overlay=document.getElementById('messageOverlay');
+  const text=document.getElementById('messageText');
+  text.textContent=msg;
+  text.style.color=color;
+  overlay.style.display='flex';
+  setTimeout(()=>{ overlay.style.display='none'; },duration);
+}
+
 function guess(letter,btn){
   if(guessed.has(letter)||lives===0) return;
   guessed.add(letter);
   if(word.includes(letter)){
     btn.classList.add('good','used');
-    score+=10; // gain 10 points per correct letter
+    score+=10;
   } else {
     btn.classList.add('bad','used');
     wrong++;
     lives--;
-    score=Math.max(score-5,0); // lose 5 points per wrong guess, min 0
+    score=Math.max(score-5,0);
   }
   draw();
   checkEnd();
@@ -180,12 +197,14 @@ function guess(letter,btn){
 
 function checkEnd(){
   if(!word.split('').some(l=>!guessed.has(l))){
-    streak++; score+=50; // bonus for winning
-    setTimeout(()=>{ alert('You Win! 🎉'); newGame(); },100);
+    streak++; score+=50;
+    showMessage('You Win! 🎉','#38bdf8',2000);
+    setTimeout(()=>{ newGame(); },2000);
   }
   if(lives===0){
     streak=0;
-    setTimeout(()=>{ alert('Game Over 💀 Word was: '+word); newGame(); },100);
+    showMessage('Game Over 💀','#ef4444',2000);
+    setTimeout(()=>{ newGame(); },2000);
   }
 }
 
